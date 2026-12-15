@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7211
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.foundryschedulinglogisticscoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7211")
+  (:iri-base "https://itonami.cloud/ns/foundry-scheduling-logistics-coordination#")
+
+  (class :foundry-scheduling-logistics-coordination/MouldingCrew
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/crewName :foundry-scheduling-logistics-coordination/iscoCode :foundry-scheduling-logistics-coordination/headcount :foundry-scheduling-logistics-coordination/activeSince :foundry-scheduling-logistics-coordination/isActive])
+    (:invariant "A governor decision must be recorded before any task is committed; hard constraints (safety, quality) trigger :hold and prevent commit.")
+    (:meaning "governor"))
+
+  (class :foundry-scheduling-logistics-coordination/MouldingTask
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/taskDescription :foundry-scheduling-logistics-coordination/estimatedDurationMinutes :foundry-scheduling-logistics-coordination/priorityLevel :foundry-scheduling-logistics-coordination/scheduledStart :foundry-scheduling-logistics-coordination/isCompleted])
+    (:invariant "Advisor confidence score must be >= 0.7 for automatic commit; below threshold, escalate to human-in-the-loop approval.")
+    (:meaning "advisor"))
+
+  (class :foundry-scheduling-logistics-coordination/CoremakingOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/coreType :foundry-scheduling-logistics-coordination/bakeTemperatureCelsius :foundry-scheduling-logistics-coordination/sandVolumeLitres :foundry-scheduling-logistics-coordination/operationDate :foundry-scheduling-logistics-coordination/isQualityApproved])
+    (:invariant "The actor state graph must follow the sequence :intake -> :advise -> :govern -> :decide -> :commit with :request-approval and :hold as inter")
+    (:meaning "actor"))
+
+  (class :foundry-scheduling-logistics-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/materialName :foundry-scheduling-logistics-coordination/quantityKg :foundry-scheduling-logistics-coordination/supplierName :foundry-scheduling-logistics-coordination/orderDate :foundry-scheduling-logistics-coordination/isDelivered])
+    (:invariant "Physical-AI measurement scripts must produce evidence records linked to coremaking operations before quality approval.")
+    (:meaning "evidence"))
+
+  (class :foundry-scheduling-logistics-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/decisionOutcome :foundry-scheduling-logistics-coordination/governorNodeId :foundry-scheduling-logistics-coordination/decisionTimestamp :foundry-scheduling-logistics-coordination/requiresApproval :foundry-scheduling-logistics-coordination/confidenceScore])
+    (:invariant "Every governor decision and crew assignment must produce an immutable audit ledger entry with timestamp and actor identity.")
+    (:meaning "ledger"))
+
+  (class :foundry-scheduling-logistics-coordination/ProductionLine
+    (:extends [:kotoba/Resource])
+    (:implements [:foundry-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :foundry-scheduling-logistics-coordination/entityId)
+    (:required [:foundry-scheduling-logistics-coordination/entityId :foundry-scheduling-logistics-coordination/lineName :foundry-scheduling-logistics-coordination/capacityUnitsPerHour :foundry-scheduling-logistics-coordination/lastMaintenance :foundry-scheduling-logistics-coordination/isOperational :foundry-scheduling-logistics-coordination/totalDowntimeHours])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A physical foundry production line where moulding and coremaking tasks are executed."))
+
+  (relation :foundry-scheduling-logistics-coordination/crewAssignedToLine
+    (:from :foundry-scheduling-logistics-coordination/MouldingCrew)
+    (:to :foundry-scheduling-logistics-coordination/ProductionLine)
+    (:foreign-key :foundry-scheduling-logistics-coordination/entityId))
+
+  (relation :foundry-scheduling-logistics-coordination/taskAssignedToCrew
+    (:from :foundry-scheduling-logistics-coordination/MouldingTask)
+    (:to :foundry-scheduling-logistics-coordination/MouldingCrew)
+    (:foreign-key :foundry-scheduling-logistics-coordination/entityId))
+
+  (relation :foundry-scheduling-logistics-coordination/operationBelongsToTask
+    (:from :foundry-scheduling-logistics-coordination/CoremakingOperation)
+    (:to :foundry-scheduling-logistics-coordination/MouldingTask)
+    (:foreign-key :foundry-scheduling-logistics-coordination/entityId))
+
+  (relation :foundry-scheduling-logistics-coordination/supplyOrderSupportsOperation
+    (:from :foundry-scheduling-logistics-coordination/SupplyOrder)
+    (:to :foundry-scheduling-logistics-coordination/CoremakingOperation)
+    (:foreign-key :foundry-scheduling-logistics-coordination/entityId))
+
+  (relation :foundry-scheduling-logistics-coordination/governorDecisionGovernsTask
+    (:from :foundry-scheduling-logistics-coordination/GovernorDecision)
+    (:to :foundry-scheduling-logistics-coordination/MouldingTask)
+    (:foreign-key :foundry-scheduling-logistics-coordination/entityId))
+
+  (action :foundry-scheduling-logistics-coordination/assign-crew-to-line
+    (:target :foundry-scheduling-logistics-coordination/MouldingCrew)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns a moulding crew to a specific production line, updating crew assignment records."))
+
+  (action :foundry-scheduling-logistics-coordination/schedule-moulding-task
+    (:target :foundry-scheduling-logistics-coordination/MouldingTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a moulding task with scheduling parameters and assigns it to a crew."))
+
+  (action :foundry-scheduling-logistics-coordination/approve-coremaking-operation
+    (:target :foundry-scheduling-logistics-coordination/CoremakingOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a coremaking operation as quality-approved after inspection."))
+
+  (action :foundry-scheduling-logistics-coordination/fulfill-supply-order
+    (:target :foundry-scheduling-logistics-coordination/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records delivery of a supply order and updates material availability."))
+
+  (action :foundry-scheduling-logistics-coordination/record-governor-decision
+    (:target :foundry-scheduling-logistics-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a governor decision to the audit ledger with outcome and confidence metadata."))
+
+  (action :foundry-scheduling-logistics-coordination/activate-production-line
+    (:target :foundry-scheduling-logistics-coordination/ProductionLine)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets a production line to operational status and logs the activation timestamp."))
+
+)
