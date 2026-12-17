@@ -1,6 +1,3 @@
-export { activateProductionLine } from './actions/activateProductionLine.js';
-export { approveCoremakingOperation } from './actions/approveCoremakingOperation.js';
-export { assignCrewToLine } from './actions/assignCrewToLine.js';
-export { fulfillSupplyOrder } from './actions/fulfillSupplyOrder.js';
-export { recordGovernorDecision } from './actions/recordGovernorDecision.js';
-export { scheduleMouldingTask } from './actions/scheduleMouldingTask.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
