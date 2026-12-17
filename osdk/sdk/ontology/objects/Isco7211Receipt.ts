@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MouldingTask } from './MouldingTask.js';
-import type { SupplyOrder } from './SupplyOrder.js';
+import type { Isco7211SchemeEntry } from './Isco7211SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,39 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CoremakingOperation {
+export namespace Isco7211Receipt {
   export type PropertyKeys =
-    | 'bakeTemperatureCelsius'
-    | 'coreType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isQualityApproved'
-    | 'operationDate'
-    | 'sandVolumeLitres'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly relatedOperations: MouldingTask.ObjectSet;
-    readonly supportingOrder: $SingleLinkAccessor<SupplyOrder>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco7211SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BakeTemperatureCelsius'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bakeTemperatureCelsius: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoreType'
-     */
-    readonly coreType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,12 +58,6 @@ export namespace CoremakingOperation {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -82,21 +70,39 @@ export namespace CoremakingOperation {
     /**
      *   property status: active
      *
-     *   display name: 'IsQualityApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isQualityApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationDate'
+     *   display name: 'ReceiptId'
      */
-    readonly operationDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SandVolumeLitres'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sandVolumeLitres: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace CoremakingOperation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CoremakingOperation, CoremakingOperation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7211Receipt, Isco7211Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoremakingOperation.Props = keyof CoremakingOperation.Props,
-  > = $Osdk.Instance<CoremakingOperation, OPTIONS, K>;
+    K extends keyof Isco7211Receipt.Props = keyof Isco7211Receipt.Props,
+  > = $Osdk.Instance<Isco7211Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoremakingOperation.Props = keyof CoremakingOperation.Props,
+    K extends keyof Isco7211Receipt.Props = keyof Isco7211Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CoremakingOperation extends $ObjectTypeDefinition {
+export interface Isco7211Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CoremakingOperation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7211Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CoremakingOperation.ObjectSet;
-    props: CoremakingOperation.Props;
-    linksType: CoremakingOperation.Links;
-    strictProps: CoremakingOperation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CoremakingOperation';
-    description: 'A coremaking process step including sand mix, core box assembly, and baking cycle.';
-    displayName: 'Coremaking Operation';
+    objectSet: Isco7211Receipt.ObjectSet;
+    props: Isco7211Receipt.Props;
+    linksType: Isco7211Receipt.Links;
+    strictProps: Isco7211Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco7211Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-7211.';
+    displayName: 'ISCO-7211 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,31 +160,24 @@ export interface CoremakingOperation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      relatedOperations: $ObjectMetadata.Link<MouldingTask, true>;
-      supportingOrder: $ObjectMetadata.Link<SupplyOrder, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco7211SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BakeTemperatureCelsius'
+       *   display name: 'CanonicalTargetId'
        */
-      bakeTemperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoreType'
-       */
-      coreType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,12 +193,6 @@ export interface CoremakingOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,21 +205,39 @@ export interface CoremakingOperation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsQualityApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      isQualityApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationDate'
+       *   display name: 'ReceiptId'
        */
-      operationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SandVolumeLitres'
+       *   display name: 'RepositoryAnchorId'
        */
-      sandVolumeLitres: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface CoremakingOperation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CoremakingOperation';
+    rid: 'ri.Isco7211Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CoremakingOperation = {
+export const Isco7211Receipt = {
   type: 'object',
-  apiName: 'CoremakingOperation',
+  apiName: 'Isco7211Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CoremakingOperation',
+    rid: 'ri.Isco7211Receipt',
   },
-} satisfies CoremakingOperation & { internalDoNotUseMetadata: { rid: string } } as CoremakingOperation;
+} satisfies Isco7211Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco7211Receipt;
